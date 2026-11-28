@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 9 Lab - Loops</title>
+<style>
+body { font-family: Arial, sans-serif; background: #edf2f7; color: #183153; margin: 0; padding: 24px; }
+main { max-width: 760px; margin: auto; }
+section { background: white; padding: 24px; margin: 20px 0; border-radius: 12px; }
+button { background: #2457c5; color: white; border: 0; padding: 12px 20px; border-radius: 6px; font-size: 16px; cursor: pointer; }
+button:hover { background: #163c91; }
+button:focus-visible { outline: 3px solid orange; outline-offset: 3px; }
+pre { white-space: pre-wrap; font-family: inherit; line-height: 1.7; }
+p { line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 9 Lab: Loops</h1>
+<p>Two JavaScript exercises. Click a button and enter your answers in the prompts. Cancel exits the exercise.</p>
+<section>
+<h2>1. Rock, Paper, Scissors</h2>
+<p>Play up to three rounds. The game stops as soon as you win. The computer uses a different move every round.</p>
+<p>Rock beats scissors, scissors beats paper, and paper beats rock.</p>
+<button type="button" onclick="playGame()">Start game</button>
+<pre id="gameResults" aria-live="polite">No rounds played yet.</pre>
+</section>
+<section>
+<h2>2. Subject Results</h2>
+<p>Enter the number of subjects and a percentage mark for each. You will see each result, the total, average and overall grade.</p>
+<p>Example grading scale: A: 90-100, B: 80-89.99, C: 70-79.99, D: 60-69.99, E: 50-59.99, F: below 50.</p>
+<button type="button" onclick="subjectResults()">Enter marks</button>
+<pre id="subjectResults" aria-live="polite">No marks entered yet.</pre>
+</section>
+</main>
+<script>
+function roundResult(player, computer) {
+  if (player === computer) {
+    return 'Draw';
+  } else if (player === 'rock' && computer === 'scissors') {
+    return 'You win';
+  } else if (player === 'paper' && computer === 'rock') {
+    return 'You win';
+  } else if (player === 'scissors' && computer === 'paper') {
+    return 'You win';
+  } else {
+    return 'Computer wins';
+  }
+}
+
+function playGame() {
+  // Removing each selected move prevents repeats across all three rounds.
+  const remainingMoves = ['rock', 'paper', 'scissors'];
+  const output = document.getElementById('gameResults');
+  let report = '';
+  for (let round = 1; round <= 3; round++) {
+    let player = '';
+    while (player !== 'rock' && player !== 'paper' && player !== 'scissors') {
+      const input = prompt('Round ' + round + '/3: enter rock, paper or scissors.');
+      if (input === null) {
+        output.textContent = report + 'Game cancelled.';
+        return;
+      }
+      player = input.trim().toLowerCase();
+      if (player !== 'rock' && player !== 'paper' && player !== 'scissors') {
+        alert('Please enter rock, paper or scissors.');
+      }
+    }
+    const index = Math.floor(Math.random() * remainingMoves.length);
+    const computer = remainingMoves.splice(index, 1)[0];
+    const result = roundResult(player, computer);
+    report += 'Round ' + round + ': You chose ' + player + '; computer chose ' + computer + '. ' + result + '.\n';
+    alert(result + '! You: ' + player + '. Computer: ' + computer + '.');
+    if (result === 'You win') {
+      report += 'Game stopped because you won!';
+      break;
+    }
+    if (round === 3) {
+      report += 'All three rounds completed. Game over.';
+    }
+  }
+  output.textContent = report;
+}
+
+function getGrade(mark) {
+  if (mark >= 90) return 'A';
+  else if (mark >= 80) return 'B';
+  else if (mark >= 70) return 'C';
+  else if (mark >= 60) return 'D';
+  else if (mark >= 50) return 'E';
+  else return 'F';
+}
+
+function subjectResults() {
+  const output = document.getElementById('subjectResults');
+  let count;
+  while (true) {
+    const input = prompt('How many subjects do you take? Enter a whole number from 1 to 50.');
+    if (input === null) {
+      output.textContent = 'Entry cancelled.';
+      return;
+    }
+    count = Number(input);
+    if (input.trim() !== '' && Number.isInteger(count) && count >= 1 && count <= 50) break;
+    alert('Please enter a whole number from 1 to 50.');
+  }
+  let total = 0;
+  let report = '';
+  // Repeat once for each subject and validate each percentage mark.
+  for (let subject = 1; subject <= count; subject++) {
+    let mark;
+    while (true) {
+      const input = prompt('Enter the mark for subject ' + subject + ' (0-100).');
+      if (input === null) {
+        output.textContent = report + 'Entry cancelled. No overall result calculated.';
+        return;
+      }
+      mark = Number(input);
+      if (input.trim() !== '' && Number.isFinite(mark) && mark >= 0 && mark <= 100) break;
+      alert('Please enter a number from 0 to 100.');
+    }
+    total += mark;
+    report += 'Subject ' + subject + ': ' + mark + '% - Grade ' + getGrade(mark) + '\n';
+  }
+  const average = total / count;
+  report += '\nTotal: ' + total + ' / ' + (count * 100);
+  report += '\nAverage: ' + average.toFixed(2) + '%';
+  report += '\nOverall grade: ' + getGrade(average);
+  output.textContent = report;
+}
+</script>
+</body>
+</html>
